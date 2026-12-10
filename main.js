@@ -1014,3 +1014,1369 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 });
+
+// ======================================================
+// PASPEURDUPRO — MISE À JOUR ANNIVERSAIRE
+// ======================================================
+
+;(() => {
+
+function initPasPeur() {
+
+    const root = document.getElementById("pp-anniversaire");
+
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+
+    // ==================================================
+    // SUPPRESSION DE L'ANCIEN ASSISTANT MISTRAL
+    // ==================================================
+
+    document.querySelectorAll("button[onclick]").forEach(b => {
+        if ((b.getAttribute("onclick") || "").includes("Inteligence_Artificiel")) {
+            b.remove();
+        }
+    });
+
+    document.getElementById("Inteligence_Artificiel")?.remove();
+
+    document.querySelectorAll("p").forEach(p => {
+        if (p.textContent.trim() === "Mistral AI est disponible gratuitement sur PasPeurduPro.") {
+            p.remove();
+        }
+    });
+
+    const legend = document.querySelector(".legend-aide");
+
+    if (legend) legend.after(root);
+
+    const menu = document.querySelector(".button-container");
+
+    if (menu) {
+        const a = document.createElement("a");
+        a.className = "round-button blue";
+        a.href = "#pp-anniversaire";
+        a.textContent = "Nouveautés anniversaire";
+        menu.append(a);
+    }
+
+    // ==================================================
+    // SOURCES MATÉRIELLES
+    // ==================================================
+
+    const sources = {
+        nvidia: "https://www.nvidia.com/en-us/geforce/graphics-cards/",
+        amd: "https://www.amd.com/en/products/specifications/graphics.html",
+        intel: "https://ark.intel.com/",
+        amdCPU: "https://www.amd.com/en/products/specifications/processors.html",
+        apple: "https://support.apple.com/specs"
+    };
+
+    // ==================================================
+    // LOGICIELS D'INTELLIGENCE ARTIFICIELLE
+    // ==================================================
+
+    const apps = [
+        ["LM Studio", "Assistant conversationnel local, GGUF et MLX", "https://lmstudio.ai/docs/app"],
+        ["ComfyUI", "Génération d'images, de vidéos et d'audio", "https://docs.comfy.org/"],
+        ["Stability Matrix", "Installation et gestion des modèles IA", "https://github.com/LykosAI/StabilityMatrix"],
+        ["Ollama", "Exécution locale de modèles de langage", "https://ollama.com/"],
+        ["Pinokio", "Installation d'applications IA", "https://pinokio.co/"],
+        ["Open WebUI", "Interface conversationnelle", "https://docs.openwebui.com/"],
+        ["Whisper", "Transcription audio", "https://github.com/openai/whisper"]
+    ];
+
+    // ==================================================
+    // MODÈLES IA
+    // ==================================================
+
+    const models = [
+        ["Qwen3 8B", "Texte", "LM Studio / Ollama", "https://huggingface.co/Qwen/Qwen3-8B"],
+        ["Gemma 3 4B", "Texte / vision", "LM Studio", "https://huggingface.co/google/gemma-3-4b-it"],
+        ["DeepSeek R1 Distill Qwen 7B", "Raisonnement", "LM Studio", "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"],
+        ["Qwen2.5 Coder 7B", "Code", "LM Studio", "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct"],
+        ["SDXL Base 1.0", "Image", "ComfyUI", "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0"],
+        ["FLUX.1 Schnell", "Image", "ComfyUI", "https://huggingface.co/black-forest-labs/FLUX.1-schnell"],
+        ["Wan 2.1 T2V 1.3B", "Vidéo", "ComfyUI", "https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B"],
+        ["LTX Video", "Vidéo", "ComfyUI", "https://huggingface.co/Lightricks/LTX-Video"],
+        ["ACE-Step V1", "Musique", "ComfyUI / moteur dédié", "https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B"],
+        ["Whisper Small", "Transcription", "Whisper", "https://huggingface.co/openai/whisper-small"]
+    ];
+
+    // ==================================================
+    // BASE DE DONNÉES PROCESSEURS
+    // Nom, cœurs, threads, AVX2, source
+    // ==================================================
+
+    const cpus = [
+
+        ["Intel Core i5-2500K", 4, 4, false, sources.intel],
+        ["Intel Core i7-4790K", 4, 8, true, sources.intel],
+        ["Intel Core i5-6600K", 4, 4, true, sources.intel],
+        ["Intel Core i7-7700K", 4, 8, true, sources.intel],
+        ["Intel Core i5-8400", 6, 6, true, sources.intel],
+        ["Intel Core i7-8700K", 6, 12, true, sources.intel],
+        ["Intel Core i9-9900K", 8, 16, true, sources.intel],
+        ["Intel Core i5-10400F", 6, 12, true, sources.intel],
+        ["Intel Core i5-12400F", 6, 12, true, sources.intel],
+        ["Intel Core i5-13600K", 14, 20, true, sources.intel],
+        ["Intel Core i7-14700K", 20, 28, true, sources.intel],
+
+        ["AMD Ryzen 5 1600", 6, 12, true, sources.amdCPU],
+        ["AMD Ryzen 5 3600", 6, 12, true, sources.amdCPU],
+        ["AMD Ryzen 5 5600X", 6, 12, true, sources.amdCPU],
+        ["AMD Ryzen 7 5800X3D", 8, 16, true, sources.amdCPU],
+        ["AMD Ryzen 5 7500F", 6, 12, true, sources.amdCPU],
+        ["AMD Ryzen 7 7700X", 8, 16, true, sources.amdCPU],
+        ["AMD Ryzen 7 9700X", 8, 16, true, sources.amdCPU],
+        ["AMD Ryzen 9 9950X", 16, 32, true, sources.amdCPU],
+
+        ["Apple M1", 8, null, null, sources.apple],
+        ["Apple M2", 8, null, null, sources.apple],
+        ["Apple M4 (10 cœurs)", 10, null, null, sources.apple],
+
+        ["Autre / inconnu", null, null, null, null]
+    ];
+
+    // ==================================================
+    // BASE DE DONNÉES CARTES GRAPHIQUES
+    // Nom, VRAM dédiée, source
+    // ==================================================
+
+    const gpus = [
+
+        ["Nvidia GTX 960 2 Go", 2, sources.nvidia],
+        ["Nvidia GTX 960 4 Go", 4, sources.nvidia],
+        ["Nvidia GTX 1050 Ti", 4, sources.nvidia],
+        ["Nvidia GTX 1060 3 Go", 3, sources.nvidia],
+        ["Nvidia GTX 1060 6 Go", 6, sources.nvidia],
+        ["Nvidia GTX 1070", 8, sources.nvidia],
+        ["Nvidia GTX 1080", 8, sources.nvidia],
+        ["Nvidia GTX 1080 Ti", 11, sources.nvidia],
+        ["Nvidia GTX 1650", 4, sources.nvidia],
+        ["Nvidia GTX 1660 Super", 6, sources.nvidia],
+
+        ["Nvidia RTX 2060 6 Go", 6, sources.nvidia],
+        ["Nvidia RTX 2070", 8, sources.nvidia],
+        ["Nvidia RTX 2080 Ti", 11, sources.nvidia],
+
+        ["Nvidia RTX 3060 8 Go", 8, sources.nvidia],
+        ["Nvidia RTX 3060 12 Go", 12, sources.nvidia],
+        ["Nvidia RTX 3070", 8, sources.nvidia],
+        ["Nvidia RTX 3080 10 Go", 10, sources.nvidia],
+        ["Nvidia RTX 3090", 24, sources.nvidia],
+
+        ["Nvidia RTX 4060", 8, sources.nvidia],
+        ["Nvidia RTX 4060 Ti 16 Go", 16, sources.nvidia],
+        ["Nvidia RTX 4070", 12, sources.nvidia],
+        ["Nvidia RTX 4080", 16, sources.nvidia],
+        ["Nvidia RTX 4090", 24, sources.nvidia],
+
+        ["Nvidia RTX 5070", 12, sources.nvidia],
+        ["Nvidia RTX 5080", 16, sources.nvidia],
+        ["Nvidia RTX 5090", 32, sources.nvidia],
+
+        ["AMD RX 580 8 Go", 8, sources.amd],
+        ["AMD RX 5500 XT 4 Go", 4, sources.amd],
+        ["AMD RX 6600", 8, sources.amd],
+        ["AMD RX 6700 XT", 12, sources.amd],
+        ["AMD RX 6800 XT", 16, sources.amd],
+        ["AMD RX 7600", 8, sources.amd],
+        ["AMD RX 7800 XT", 16, sources.amd],
+        ["AMD RX 7900 XTX", 24, sources.amd],
+        ["AMD RX 9070 XT", 16, sources.amd],
+
+        ["Intel Arc A750", 8, sources.intel],
+        ["Intel Arc B580", 12, sources.intel],
+
+        ["Apple GPU intégré", null, sources.apple],
+        ["Autre / inconnu", null, null]
+    ];
+
+    // ==================================================
+    // BASE DE DONNÉES LOGICIELS
+    // ==================================================
+
+    const software = [
+
+        {
+            name: "LM Studio",
+            type: "IA texte",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "Propriétaire",
+            free: "Oui",
+            src: "https://lmstudio.ai/docs/app/system-requirements",
+            note: "16 Go de RAM recommandés. Vérifier le runtime, l'architecture et AVX2 sur x64."
+        },
+
+        {
+            name: "Premiere 25.x",
+            type: "Montage vidéo",
+            os: ["Windows", "macOS"],
+            lic: "Propriétaire",
+            free: "Non",
+            src: "https://helpx.adobe.com/premiere/desktop/get-started/technical-requirements/adobe-premiere-25x-technical-requirements.html",
+            note: "Version 25.x : 8 Go de RAM et 2 Go de VRAM minimum sous Windows. Autres exigences à vérifier."
+        },
+
+        {
+            name: "DaVinci Resolve",
+            type: "Montage vidéo",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "Propriétaire",
+            free: "Édition gratuite disponible",
+            src: "https://www.blackmagicdesign.com/products/davinciresolve",
+            note: "Consulter les exigences officielles de la version installée."
+        },
+
+        {
+            name: "Kdenlive",
+            type: "Montage vidéo",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "GPL",
+            free: "Oui",
+            src: "https://kdenlive.org/",
+            note: "Les performances dépendent de la résolution et des codecs."
+        },
+
+        {
+            name: "Blender",
+            type: "Modélisation 3D",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "GPL",
+            free: "Oui",
+            src: "https://www.blender.org/download/requirements/",
+            note: "Vérifier la version, les pilotes et les API graphiques."
+        },
+
+        {
+            name: "ComfyUI",
+            type: "IA multimédia",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "GPL",
+            free: "Oui",
+            src: "https://docs.comfy.org/installation/system_requirements",
+            note: "Les besoins dépendent du modèle, du backend et du workflow."
+        },
+
+        {
+            name: "Fusion",
+            type: "CAO",
+            os: ["Windows", "macOS"],
+            lic: "Propriétaire",
+            free: "Sous conditions",
+            src: "https://www.autodesk.com/products/fusion-360/overview",
+            note: "Consulter les exigences et conditions Autodesk."
+        },
+
+        {
+            name: "Unreal Engine",
+            type: "Développement 3D",
+            os: ["Windows", "macOS", "Linux"],
+            lic: "Propriétaire",
+            free: "Sous conditions",
+            src: "https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine",
+            note: "Les exigences varient selon le système et les fonctionnalités."
+        }
+    ];
+
+    // ==================================================
+    // FONCTIONS UTILITAIRES
+    // ==================================================
+
+    const $ = id => document.getElementById("pp-" + id);
+
+    function el(tag, text, cls) {
+        const node = document.createElement(tag);
+
+        if (text != null) node.textContent = text;
+        if (cls) node.className = cls;
+
+        return node;
+    }
+
+    function link(url, label = "Source officielle") {
+        const a = el("a", label);
+        a.href = url;
+        a.rel = "noopener";
+        return a;
+    }
+
+    function card(title, ...children) {
+        const c = el("article", null, "card");
+
+        c.append(
+            el("h3", title),
+            ...children.map(x =>
+                typeof x === "string" ? el("p", x) : x
+            )
+        );
+
+        return c;
+    }
+
+    function fill(id, items) {
+        $(id)?.replaceChildren(...items);
+    }
+
+    function options(id, items) {
+
+        if (!$(id)) return;
+
+        $(id).replaceChildren(
+            ...items.map(([value, text]) => {
+
+                const o = el("option", text);
+                o.value = value;
+                return o;
+
+            })
+        );
+    }
+
+    function store(key, value) {
+        try {
+            localStorage.setItem("pp2-" + key, JSON.stringify(value));
+        } catch {}
+    }
+
+    function load(key, fallback) {
+        try {
+            return JSON.parse(localStorage.getItem("pp2-" + key)) ?? fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    // ==================================================
+    // AFFICHAGE DES LOGICIELS IA
+    // ==================================================
+
+    fill("apps", apps.map(([name, description, url]) =>
+        card(name, description, link(url))
+    ));
+
+    options("modelFilter", [
+        ["", "Tous"],
+        ...[...new Set(models.map(m => m[1]))].map(x => [x, x])
+    ]);
+
+    function showModels() {
+
+        const filter = $("modelFilter").value;
+
+        fill("models", models
+            .filter(m => !filter || m[1] === filter)
+            .map(([name, type, app, url]) =>
+                card(
+                    name,
+                    type,
+                    app,
+                    "Consulter la fiche officielle pour les fichiers, la licence et les prérequis.",
+                    link(url, "Consulter le modèle")
+                )
+            )
+        );
+    }
+
+    $("modelFilter").onchange = showModels;
+
+    showModels();
+
+    // ==================================================
+    // PASPEUR CONFIG
+    // ==================================================
+
+    options("cpu", cpus.map((x, i) => [i, x[0]]));
+    options("gpu", gpus.map((x, i) => [i, x[0]]));
+    options("software", software.map((x, i) => [i, x.name]));
+
+    const savedConfig = load("config", {});
+
+    for (const key of ["cpu", "gpu", "ram", "os", "software"]) {
+
+        if (savedConfig[key] != null && $(key)) {
+            $(key).value = savedConfig[key];
+        }
+
+    }
+
+    $("configForm").onsubmit = event => {
+
+        event.preventDefault();
+
+        const cpu = cpus[Number($("cpu").value)];
+        const gpu = gpus[Number($("gpu").value)];
+        const ram = Number($("ram").value);
+        const os = $("os").value;
+        const app = software[Number($("software").value)];
+
+        if (!cpu || !gpu || !app) return;
+
+        const results = [];
+
+        results.push("Processeur : " + cpu[0]);
+        results.push("Carte graphique : " + gpu[0]);
+        results.push("Mémoire vive : " + ram + " Go");
+
+        if (gpu[1] !== null) {
+            results.push("Mémoire vidéo : " + gpu[1] + " Go");
+        }
+
+        if (app.os.includes(os)) {
+            results.push("Système d'exploitation pris en charge.");
+        } else {
+            results.push("Système non listé par le logiciel.");
+        }
+
+        if (app.name === "LM Studio") {
+
+            if (ram >= 16) {
+                results.push("RAM : recommandation de 16 Go atteinte.");
+            } else {
+                results.push("RAM : inférieure aux 16 Go recommandés.");
+            }
+
+            if (cpu[3] === false) {
+                results.push("Attention : processeur sans AVX2.");
+            } else if (cpu[3] === true) {
+                results.push("AVX2 disponible.");
+            } else {
+                results.push("Vérifier l'architecture et le runtime.");
+            }
+        }
+
+        if (app.name === "Premiere 25.x" && os === "Windows") {
+
+            results.push(
+                ram >= 8
+                ? "RAM : seuil de 8 Go atteint."
+                : "RAM : seuil minimum non atteint."
+            );
+
+            if (gpu[1] !== null) {
+
+                results.push(
+                    gpu[1] >= 2
+                    ? "VRAM : seuil de 2 Go atteint."
+                    : "VRAM : seuil minimum non atteint."
+                );
+
+            }
+        }
+
+        results.push(app.note);
+
+        results.push(
+            "Analyse partielle : les pilotes, versions et autres exigences doivent être vérifiés. Aucun FPS estimé."
+        );
+
+        fill("configResult", [
+            card(app.name, ...results, link(app.src))
+        ]);
+
+        store("config", Object.fromEntries(
+            ["cpu", "gpu", "ram", "os", "software"].map(
+                key => [key, $(key).value]
+            )
+        ));
+
+    };
+
+    // ==================================================
+    // RECHERCHE MATÉRIELLE
+    // ==================================================
+
+    function showHardware() {
+
+        const query = $("hardwareSearch").value.toLowerCase();
+
+        const cpuCards = cpus
+            .filter(c => c[0].toLowerCase().includes(query))
+            .map(c => card(
+                c[0],
+                c[1] === null
+                    ? "Données non disponibles"
+                    : c[1] + " cœurs · " + (c[2] ?? "—") + " threads",
+                c[3] === null
+                    ? "AVX2 : non évalué"
+                    : "AVX2 : " + (c[3] ? "Oui" : "Non"),
+                c[4] ? link(c[4]) : "Source indisponible"
+            ));
+
+        const gpuCards = gpus
+            .filter(g => g[0].toLowerCase().includes(query))
+            .map(g => card(
+                g[0],
+                g[1] === null
+                    ? "VRAM dédiée non renseignée"
+                    : g[1] + " Go de VRAM",
+                g[2] ? link(g[2]) : "Source indisponible"
+            ));
+
+        fill("hardware", [...cpuCards, ...gpuCards]);
+
+    }
+
+    $("hardwareSearch").oninput = showHardware;
+
+    showHardware();
+
+    // ==================================================
+    // COMPARATEUR DE LOGICIELS
+    // ==================================================
+
+    const compareSelectors = [];
+
+    for (let i = 0; i < 3; i++) {
+
+        const label = el("label", "Logiciel " + (i + 1));
+        const select = el("select");
+
+        select.id = "pp-cmp" + i;
+
+        label.append(select);
+
+        compareSelectors.push(label);
+
+    }
+
+    fill("compareSelects", compareSelectors);
+
+    for (let i = 0; i < 3; i++) {
+
+        options("cmp" + i, software.map((s, j) => [j, s.name]));
+
+        $("cmp" + i).value = [1, 2, 3][i];
+
+        $("cmp" + i).onchange = compare;
+
+    }
+
+    function compare() {
+
+        const selected = [0, 1, 2].map(
+            i => software[Number($("cmp" + i).value)]
+        );
+
+        const table = el("table");
+
+        const criteria = [
+            ["Logiciel", "name"],
+            ["Utilisation", "type"],
+            ["Systèmes", "os"],
+            ["Licence", "lic"],
+            ["Gratuité", "free"],
+            ["Prérequis", "note"],
+            ["Documentation", "src"]
+        ];
+
+        for (const [label, key] of criteria) {
+
+            const row = el("tr");
+
+            row.append(el("th", label));
+
+            for (const app of selected) {
+
+                const cell = el("td");
+
+                if (key === "src") {
+                    cell.append(link(app.src));
+                } else {
+                    cell.textContent = Array.isArray(app[key])
+                        ? app[key].join(", ")
+                        : app[key];
+                }
+
+                row.append(cell);
+
+            }
+
+            table.append(row);
+
+        }
+
+        fill("comparison", [table]);
+
+    }
+
+    compare();
+
+    // ==================================================
+    // PASPEUR TOOLBOX
+    // ==================================================
+
+    const toolNames = [];
+
+    function tool(name, description, build) {
+
+        const c = card(name, description);
+        const output = el("output");
+
+        output.setAttribute("aria-live", "polite");
+
+        const ui = {
+
+            c,
+            o: output,
+
+            field(label, type = "text", value = "") {
+
+                const l = el("label", label);
+
+                const input = el(
+                    type === "textarea" ? "textarea" : "input"
+                );
+
+                if (type !== "textarea") input.type = type;
+
+                if (type !== "file") input.value = value;
+
+                l.append(input);
+                c.append(l);
+
+                return input;
+
+            },
+
+            button(label, fn) {
+
+                const b = el("button", label);
+
+                b.onclick = async () => {
+
+                    try {
+                        await fn();
+                    } catch (error) {
+                        output.textContent = "Erreur : " + error.message;
+                    }
+
+                };
+
+                c.append(b);
+
+                return b;
+
+            }
+
+        };
+
+        build(ui);
+
+        c.append(output);
+
+        $("toolGrid").append(c);
+
+        toolNames.push(name);
+
+    }
+
+    function positive(...inputs) {
+
+        const values = inputs.map(x => Number(x.value));
+
+        if (values.some(x => !Number.isFinite(x) || x <= 0)) {
+            throw Error("Saisir des valeurs positives.");
+        }
+
+        return values;
+
+    }
+
+    function download(blob, name) {
+
+        const url = URL.createObjectURL(blob);
+        const a = el("a");
+
+        a.href = url;
+        a.download = name;
+        a.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    }
+
+    // OUTIL 1 : STOCKAGE VIDÉO
+
+    tool("Stockage vidéo", "Calculer la taille d'un fichier vidéo.", ({field, button, o}) => {
+
+        const bitrate = field("Débit en Mb/s", "number", "100");
+        const duration = field("Durée en minutes", "number", "60");
+
+        button("Calculer", () => {
+
+            const [b, d] = positive(bitrate, duration);
+
+            o.textContent = (b * d * 60 / 8000).toFixed(2) + " Go";
+
+        });
+
+    });
+
+    // OUTIL 2 : TEMPS DE TÉLÉCHARGEMENT
+
+    tool("Temps de téléchargement", "Estimation théorique.", ({field, button, o}) => {
+
+        const size = field("Taille en Go", "number", "10");
+        const speed = field("Débit en Mb/s", "number", "100");
+
+        button("Calculer", () => {
+
+            const [s, b] = positive(size, speed);
+
+            o.textContent = (s * 8000 / b / 60).toFixed(2) + " minutes";
+
+        });
+
+    });
+
+    // OUTIL 3 : CONSOMMATION ÉLECTRIQUE
+
+    tool("Consommation électrique", "Calculer le coût mensuel.", ({field, button, o}) => {
+
+        const watts = field("Puissance en watts", "number", "200");
+        const hours = field("Heures par jour", "number", "4");
+        const price = field("Prix du kWh", "number", "0.25");
+
+        button("Calculer", () => {
+
+            const [w, h, p] = positive(watts, hours, price);
+
+            if (h > 24) throw Error("Maximum 24 heures par jour.");
+
+            const energy = w * h * 30 / 1000;
+
+            o.textContent =
+                energy.toFixed(2) + " kWh / mois — " +
+                (energy * p).toFixed(2) + " €";
+
+        });
+
+    });
+
+    // OUTIL 4 : COMPTEUR DE MOTS
+
+    tool("Compteur de texte", "Compter les mots et caractères.", ({field, button, o}) => {
+
+        const text = field("Votre texte", "textarea");
+
+        button("Compter", () => {
+
+            const words = text.value.trim()
+                ? text.value.trim().split(/\s+/u).length
+                : 0;
+
+            o.textContent =
+                words + " mots — " +
+                [...text.value].length + " caractères";
+
+        });
+
+    });
+
+    // OUTIL 5 : FORMATEUR JSON
+
+    tool("Formateur JSON", "Vérifier et formater du JSON.", ({field, button, o}) => {
+
+        const text = field("Code JSON", "textarea");
+
+        button("Formater", () => {
+
+            text.value = JSON.stringify(JSON.parse(text.value), null, 2);
+
+            o.textContent = "JSON valide.";
+
+        });
+
+    });
+
+    // OUTIL 6 : MOTS DE PASSE
+
+    tool("Générateur de mots de passe", "Génération cryptographique locale.", ({field, button, o}) => {
+
+        const length = field("Longueur", "number", "24");
+
+        button("Générer", () => {
+
+            const n = Number(length.value);
+
+            if (!Number.isInteger(n) || n < 12 || n > 256) {
+                throw Error("Choisir entre 12 et 256 caractères.");
+            }
+
+            const chars =
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+            const random = crypto.getRandomValues(new Uint8Array(n));
+
+            o.textContent = Array.from(
+                random,
+                x => chars[x & 63]
+            ).join("");
+
+        });
+
+    });
+
+    // OUTIL 7 : BASE64
+
+    tool("Convertisseur Base64", "Encodage et décodage UTF-8.", ({field, button, o}) => {
+
+        const text = field("Texte ou Base64", "textarea");
+
+        button("Encoder", () => {
+
+            const bytes = new TextEncoder().encode(text.value);
+
+            o.textContent = btoa(
+                Array.from(bytes, x => String.fromCharCode(x)).join("")
+            );
+
+        });
+
+        button("Décoder", () => {
+
+            const bytes = Uint8Array.from(
+                atob(text.value),
+                x => x.charCodeAt(0)
+            );
+
+            o.textContent = new TextDecoder("utf-8", {
+                fatal: true
+            }).decode(bytes);
+
+        });
+
+    });
+
+    // OUTIL 8 : CONVERTISSEUR IMAGE
+
+    tool("Convertisseur d'images", "PNG, JPEG et WebP.", ({field, button, c, o}) => {
+
+        const file = field("Image", "file");
+
+        file.accept = "image/*";
+
+        const width = field("Largeur maximale", "number", "1920");
+        const quality = field("Qualité (0 à 1)", "number", "0.85");
+
+        quality.step = "0.05";
+
+        const format = el("select");
+
+        for (const type of ["png", "jpeg", "webp"]) {
+
+            const opt = el("option", type.toUpperCase());
+
+            opt.value = type;
+
+            format.append(opt);
+
+        }
+
+        c.append(format);
+
+        button("Convertir et télécharger", async () => {
+
+            if (!file.files[0]) {
+                throw Error("Sélectionner une image.");
+            }
+
+            const [maxWidth] = positive(width);
+
+            const q = Number(quality.value);
+
+            if (maxWidth > 8192 || q < 0 || q > 1 || !Number.isFinite(q)) {
+                throw Error("Valeurs invalides.");
+            }
+
+            const image = await createImageBitmap(file.files[0]);
+            const canvas = el("canvas");
+
+            const ratio = Math.min(1, maxWidth / image.width);
+
+            canvas.width = Math.max(1, Math.round(image.width * ratio));
+            canvas.height = Math.max(1, Math.round(image.height * ratio));
+
+            const context = canvas.getContext("2d");
+
+            if (format.value === "jpeg") {
+
+                context.fillStyle = "white";
+
+                context.fillRect(0, 0, canvas.width, canvas.height);
+
+            }
+
+            context.drawImage(
+                image,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            image.close();
+
+            const mime = "image/" + format.value;
+
+            const blob = await new Promise(resolve =>
+                canvas.toBlob(resolve, mime, q)
+            );
+
+            if (!blob || blob.type !== mime) {
+                throw Error("Format non pris en charge par le navigateur.");
+            }
+
+            download(blob, "image." + format.value);
+
+            o.textContent =
+                canvas.width + " × " + canvas.height +
+                " — " + (blob.size / 1024).toFixed(1) + " Ko";
+
+        });
+
+    });
+
+    // OUTIL 9 : RATIO VIDÉO
+
+    tool("Calculateur de ratio", "Calculer une résolution proportionnelle.", ({field, button, o}) => {
+
+        const ratioX = field("Ratio horizontal", "number", "16");
+        const ratioY = field("Ratio vertical", "number", "9");
+        const width = field("Largeur en pixels", "number", "1920");
+
+        button("Calculer", () => {
+
+            const [x, y, w] = positive(ratioX, ratioY, width);
+
+            o.textContent = w + " × " + Math.round(w * y / x);
+
+        });
+
+    });
+
+    // OUTIL 10 : COULEURS
+
+    tool("Convertisseur HEX / RGB", "Obtenir le code d'une couleur.", ({field, button, o}) => {
+
+        const color = field("Couleur", "color", "#3388ff");
+
+        button("Convertir", () => {
+
+            const hex = color.value;
+
+            const rgb = [1, 3, 5].map(
+                i => parseInt(hex.slice(i, i + 2), 16)
+            );
+
+            o.textContent = hex + " — rgb(" + rgb.join(", ") + ")";
+
+        });
+
+    });
+
+    // OUTIL 11 : TEST CLAVIER
+
+    tool("Test de clavier", "Vérifier les touches détectées.", ({field, o}) => {
+
+        const input = field("Cliquez ici puis appuyez sur une touche");
+
+        input.addEventListener("keydown", event => {
+
+            o.textContent =
+                "Touche : " + event.key +
+                " — Code : " + event.code;
+
+        });
+
+    });
+
+    // OUTIL 12 : TEST ÉCRAN
+
+    tool("Test de pixels", "Détecter visuellement des pixels défectueux.", ({button, c}) => {
+
+        const panel = el("div");
+
+        panel.style.height = "120px";
+        panel.style.backgroundColor = "white";
+
+        c.append(panel);
+
+        const colors = ["red", "green", "blue", "black", "white"];
+
+        let index = 0;
+
+        button("Changer la couleur", () => {
+
+            panel.style.backgroundColor = colors[index++ % colors.length];
+
+        });
+
+        button("Plein écran", async () => {
+
+            if (!panel.requestFullscreen) {
+                throw Error("Plein écran indisponible.");
+            }
+
+            await panel.requestFullscreen();
+
+        });
+
+    });
+
+    // OUTIL 13 : TEST MICROPHONE
+
+    tool("Test microphone", "Test local sans enregistrement.", ({button, o}) => {
+
+        let stream;
+        let context;
+        let animation;
+
+        function stop() {
+
+            if (animation) cancelAnimationFrame(animation);
+
+            stream?.getTracks().forEach(track => track.stop());
+
+            if (context && context.state !== "closed") {
+                context.close();
+            }
+
+            stream = null;
+
+            o.textContent = "Microphone arrêté.";
+
+        }
+
+        button("Démarrer le test", async () => {
+
+            stop();
+
+            if (!navigator.mediaDevices) {
+                throw Error("Une connexion HTTPS est nécessaire.");
+            }
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+            const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+
+            context = new AudioContextClass();
+
+            await context.resume();
+
+            const source = context.createMediaStreamSource(stream);
+
+            const analyser = context.createAnalyser();
+
+            source.connect(analyser);
+
+            const data = new Uint8Array(analyser.fftSize);
+
+            function update() {
+
+                analyser.getByteTimeDomainData(data);
+
+                const rms = Math.sqrt(
+                    data.reduce(
+                        (sum, x) => sum + ((x - 128) / 128) ** 2,
+                        0
+                    ) / data.length
+                );
+
+                o.textContent =
+                    "Niveau relatif : " + Math.round(rms * 100) + " %";
+
+                animation = requestAnimationFrame(update);
+
+            }
+
+            update();
+
+        });
+
+        button("Arrêter", stop);
+
+        window.addEventListener("pagehide", stop);
+
+    });
+
+    // OUTIL 14 : ÉDITEUR HTML
+
+    tool("Éditeur HTML", "Créer et prévisualiser une page HTML.", ({field, button, c}) => {
+
+        const code = field(
+            "Code HTML",
+            "textarea",
+            "<h1>Bonjour PasPeurduPro !</h1>"
+        );
+
+        const iframe = el("iframe");
+
+        iframe.setAttribute("sandbox", "");
+
+        iframe.title = "Aperçu HTML";
+
+        iframe.style.width = "100%";
+        iframe.style.backgroundColor = "white";
+
+        c.append(iframe);
+
+        button("Prévisualiser", () => {
+
+            iframe.srcdoc =
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">' +
+                code.value;
+
+        });
+
+        button("Télécharger", () => {
+
+            download(
+                new Blob([code.value], {type: "text/html"}),
+                "index.html"
+            );
+
+        });
+
+    });
+
+    // ==================================================
+    // PASPEUR ACADEMY
+    // ==================================================
+
+    const courses = [
+
+        [
+            "Découvrir l'IA locale",
+            "Installer LM Studio et charger un modèle GGUF.",
+            "La quantification réduit généralement...",
+            ["La mémoire nécessaire", "La taille de l'écran"],
+            0,
+            "https://lmstudio.ai/docs/app"
+        ],
+
+        [
+            "Montage vidéo",
+            "Importer, couper et assembler trois plans.",
+            "Qu'est-ce qu'un rush ?",
+            ["Une vidéo brute", "Un codec vidéo"],
+            0,
+            "https://www.blackmagicdesign.com/products/davinciresolve/training"
+        ],
+
+        [
+            "Développement HTML",
+            "Créer une première page web.",
+            "Quel langage définit le style visuel ?",
+            ["HTML", "CSS"],
+            1,
+            "https://developer.mozilla.org/fr/docs/Learn_web_development"
+        ],
+
+        [
+            "ComfyUI",
+            "Charger un workflow officiel et générer une image.",
+            "Un workflow ComfyUI relie...",
+            ["Des nœuds", "Des comptes bancaires"],
+            0,
+            "https://docs.comfy.org/"
+        ]
+
+    ];
+
+    fill("courses", courses.map(
+        ([name, description, question, answers, correct, url], index) => {
+
+            const output = el(
+                "output",
+                load("course" + index, false)
+                    ? "Quiz réussi"
+                    : "Non terminé"
+            );
+
+            const c = card(
+                name,
+                description,
+                link(url, "Accéder au cours"),
+                question
+            );
+
+            answers.forEach((answer, answerIndex) => {
+
+                const button = el("button", answer);
+
+                button.onclick = () => {
+
+                    if (answerIndex === correct) {
+
+                        output.textContent = "Bonne réponse !";
+
+                        store("course" + index, true);
+
+                    } else {
+
+                        output.textContent = "Réessayez.";
+
+                    }
+
+                };
+
+                c.append(button);
+
+            });
+
+            c.append(output);
+
+            return c;
+
+        }
+    ));
+
+    // ==================================================
+    // PASPEUR REPAIR
+    // ==================================================
+
+    const repairs = [
+
+        [
+            "Microphone non reconnu",
+            "Vérifiez les autorisations du microphone, le périphérique sélectionné et les paramètres système. Testez le micro dans une autre application."
+        ],
+
+        [
+            "Écran noir",
+            "Vérifiez la source vidéo, les câbles et la résolution. Essayez un autre câble ou un autre écran."
+        ],
+
+        [
+            "Mémoire GPU insuffisante",
+            "Réduisez la résolution, le batch et le contexte. Fermez les applications utilisant la carte graphique. Vérifiez les possibilités d'offload."
+        ],
+
+        [
+            "Logiciel qui plante",
+            "Sauvegardez votre projet, relevez le message d'erreur, vérifiez les exigences officielles et essayez avec un projet vide."
+        ]
+
+    ];
+
+    options("issue", repairs.map((r, i) => [i, r[0]]));
+
+    function repair() {
+
+        const selected = repairs[Number($("issue").value)];
+
+        if (selected) {
+            fill("repairResult", [card(...selected)]);
+        }
+
+    }
+
+    $("issue").onchange = repair;
+
+    repair();
+
+    // ==================================================
+    // PASPEUR LAB
+    // ==================================================
+
+    fill("resources", [
+
+        card(
+            "Workflows ComfyUI",
+            "Bibliothèque d'exemples officiels.",
+            link("https://comfyanonymous.github.io/ComfyUI_examples/")
+        ),
+
+        card(
+            "DaVinci Resolve",
+            "Formations et ressources officielles.",
+            link("https://www.blackmagicdesign.com/products/davinciresolve/training")
+        ),
+
+        card(
+            "Blender",
+            "Documentation et outils de création 3D.",
+            link("https://docs.blender.org/manual/en/latest/")
+        ),
+
+        card(
+            "HTML et CSS",
+            "Documentation de développement web.",
+            link("https://developer.mozilla.org/fr/")
+        )
+
+    ]);
+
+    // ==================================================
+    // MOTEUR DE RECHERCHE GLOBAL
+    // ==================================================
+
+    $("search").oninput = () => {
+
+        const query = $("search").value.trim().toLowerCase();
+
+        const entries = [
+
+            ...apps.map(x => [x[0], "#pp-ia"]),
+
+            ...models.map(x => [x[0], "#pp-ia"]),
+
+            ...software.map(x => [x.name, "#pp-compare"]),
+
+            ...cpus.map(x => [x[0], "#pp-config"]),
+
+            ...gpus.map(x => [x[0], "#pp-config"]),
+
+            ...toolNames.map(x => [x, "#pp-tools"]),
+
+            ...courses.map(x => [x[0], "#pp-academy"]),
+
+            ...repairs.map(x => [x[0], "#pp-repair"])
+
+        ];
+
+        const results = query
+            ? entries.filter(x => x[0].toLowerCase().includes(query))
+            : [];
+
+        fill("searchResults", results.map(([name, url]) => {
+
+            const p = el("p");
+
+            p.append(link(url, name));
+
+            return p;
+
+        }));
+
+        if (query && results.length === 0) {
+
+            $("searchResults").textContent = "Aucun résultat.";
+
+        }
+
+    };
+
+}
+
+// ======================================================
+// INITIALISATION
+// ======================================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener("DOMContentLoaded", initPasPeur);
+
+} else {
+
+    initPasPeur();
+
+}
+
+})();
