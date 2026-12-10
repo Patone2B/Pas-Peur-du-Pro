@@ -1540,6 +1540,170 @@ Utilisez-la à bon escient.
 
 <script src="main.js"></script>
 <script src="ai-mistral.js"></script>
+	<!-- PASPEUR : ajouter ce bloc avant la balise de fermeture body existante -->
+<div class="pp-anniversaire" id="pp-anniversaire">
+ <nav aria-label="Nouvelles rubriques">
+  <a href="#pp-ia">
+   IA locale
+  </a>
+  <a href="#pp-config">
+   Config
+  </a>
+  <a href="#pp-tools">
+   Toolbox
+  </a>
+  <a href="#pp-academy">
+   Academy
+  </a>
+  <a href="#pp-compare">
+   Comparateur
+  </a>
+  <a href="#pp-repair">
+   Repair
+  </a>
+ </nav>
+ <section class="pp-section hero">
+  <p class="eyebrow">
+   ÉDITION ANNIVERSAIRE · 2025–2026
+  </p>
+  <h1>
+   Le numérique, sans peur.
+  </h1>
+  <p>
+   Apprendre, créer et résoudre. Des outils gratuits, sans compte ni assistant distant.
+  </p>
+  <input aria-label="Recherche globale" id="pp-search" placeholder="Rechercher un logiciel, un outil, un modèle…" type="search"/>
+  <div aria-live="polite" id="pp-searchResults">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-ia">
+  <h2>
+   IA locale
+  </h2>
+  <p>
+   Choisissez un logiciel, puis un modèle adapté à votre usage. Les besoins dépendent du format, du contexte et du moteur.
+  </p>
+  <div class="grid" id="pp-apps">
+  </div>
+  <h3>
+   Catalogue des modèles
+  </h3>
+  <label>
+   Usage
+   <select id="pp-modelFilter">
+    <option value="">
+     Tous
+    </option>
+   </select>
+  </label>
+  <div class="grid" id="pp-models">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-config">
+  <h2>
+   PasPeur Config
+  </h2>
+  <p>
+   Analyse de critères documentés, pas de FPS inventés. Une vérification partielle ne garantit pas la compatibilité.
+  </p>
+  <form class="grid" id="pp-configForm">
+   <label>
+    Système
+    <select id="pp-os">
+     <option>
+      Windows
+     </option>
+     <option>
+      macOS
+     </option>
+     <option>
+      Linux
+     </option>
+    </select>
+   </label>
+   <label>
+    CPU
+    <select id="pp-cpu">
+    </select>
+   </label>
+   <label>
+    GPU
+    <select id="pp-gpu">
+    </select>
+   </label>
+   <label>
+    RAM (Go)
+    <input id="pp-ram" max="2048" min="1" required="" type="number" value="16"/>
+   </label>
+   <label>
+    Logiciel
+    <select id="pp-software">
+    </select>
+   </label>
+   <button>
+    Analyser
+   </button>
+  </form>
+  <div aria-live="polite" id="pp-configResult">
+  </div>
+  <h3>
+   Explorer les composants
+  </h3>
+  <input aria-label="Recherche matériel" id="pp-hardwareSearch" placeholder="Ex. 1080, Ryzen, Intel" type="search"/>
+  <div class="grid" id="pp-hardware">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-tools">
+  <h2>
+   PasPeur Toolbox
+  </h2>
+  <p>
+   Les fichiers sont traités dans votre navigateur.
+  </p>
+  <div class="grid" id="pp-toolGrid">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-academy">
+  <h2>
+   PasPeur Academy
+  </h2>
+  <p>
+   Mini-parcours, exercices et quiz. Progression conservée sur cet appareil.
+  </p>
+  <div class="grid" id="pp-courses">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-compare">
+  <h2>
+   Comparateur de logiciels
+  </h2>
+  <div class="grid" id="pp-compareSelects">
+  </div>
+  <div class="tablewrap" id="pp-comparison">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-repair">
+  <h2>
+   PasPeur Repair
+  </h2>
+  <label>
+   Quel problème ?
+   <select id="pp-issue">
+   </select>
+  </label>
+  <div id="pp-repairResult">
+  </div>
+ </section>
+ <section class="pp-section " id="pp-lab">
+  <h2>
+   PasPeur Lab &amp; raccourcis
+  </h2>
+  <div class="grid" id="pp-resources">
+  </div>
+ </section>
+</div>
+
+
 </body>
 </html>
 
