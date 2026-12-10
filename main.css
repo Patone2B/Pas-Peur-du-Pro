@@ -1060,25 +1060,269 @@ iframe {
   border-radius: 16px;
   padding: 20px;
 }
-* PASPEUR : ajouter à la fin de main.css */
-#pp-anniversaire{--pp-bg:#f3f6fb;--pp-panel:#fff;--pp-text:#17253b;--pp-muted:#465a76;--pp-accent:#155b9c;--pp-border:#cfdaea;background:var(--pp-bg);color:var(--pp-text);font:16px/1.6 system-ui,sans-serif;max-width:1180px;margin:32px auto;padding:24px;text-align:left;border-radius:20px;box-sizing:border-box}
-html[data-theme="dark"] #pp-anniversaire{--pp-bg:#0b1220;--pp-panel:#131e30;--pp-text:#eaf1ff;--pp-muted:#a9b8cf;--pp-accent:#8cc9ff;--pp-border:#30405a}
-#pp-anniversaire *,#pp-anniversaire *::before,#pp-anniversaire *::after{box-sizing:border-box}
-#pp-anniversaire nav{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;position:static;background:none}
-#pp-anniversaire a{color:var(--pp-accent);overflow-wrap:anywhere}
-#pp-anniversaire .pp-section{display:block;position:static;padding:36px 0;border-bottom:1px solid var(--pp-border);scroll-margin-top:24px}
-#pp-anniversaire .hero{background:radial-gradient(ellipse at 75% 30%,#387cd025,transparent 65%)}
-#pp-anniversaire h1{font-size:clamp(2rem,5vw,4rem);line-height:1.1;margin:12px 0;color:var(--pp-text)}
-#pp-anniversaire h2{font-size:1.8rem;margin:0 0 12px;color:var(--pp-text)}
-#pp-anniversaire h3{font-size:1.1rem;margin:0 0 8px;color:var(--pp-text)}
-#pp-anniversaire p,#pp-anniversaire label{color:var(--pp-muted)}
-#pp-anniversaire .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:15px;margin:15px 0}
-#pp-anniversaire .card{background:var(--pp-panel);border:1px solid var(--pp-border);border-radius:16px;padding:18px;overflow-wrap:anywhere;text-align:left;max-width:none;min-width:0}
-#pp-anniversaire input,#pp-anniversaire select,#pp-anniversaire textarea,#pp-anniversaire button{font:inherit;border:1px solid var(--pp-border);border-radius:9px;padding:10px;background:var(--pp-panel);color:var(--pp-text);max-width:100%;margin:5px 0;position:static}
-#pp-anniversaire input,#pp-anniversaire select,#pp-anniversaire textarea{width:100%;display:block}
-#pp-anniversaire label{display:block}#pp-anniversaire button{cursor:pointer;background:var(--pp-accent);color:var(--pp-bg);font-weight:700;width:auto;white-space:normal;height:auto}
-#pp-anniversaire textarea{min-height:100px}#pp-anniversaire output{display:block;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-#pp-anniversaire table{border-collapse:collapse;width:100%}#pp-anniversaire td,#pp-anniversaire th{padding:10px;border:1px solid var(--pp-border);text-align:left}#pp-anniversaire .tablewrap{overflow:auto}
-#pp-anniversaire :focus-visible{outline:3px solid var(--pp-accent);outline-offset:3px}
-@media(max-width:700px){#pp-anniversaire{padding:12px;margin:16px 8px}#pp-anniversaire .pp-section{padding:24px 0}}
+/* PASPEUR : ajouter à la fin de main.css */
+// ==================================================
+// INTEGRATION AU MENU PRINCIPAL PASPEURDUPRO
+// ==================================================
 
+const menu = document.querySelector(".button-container");
+
+const sections = root.querySelectorAll(".pp-section");
+
+const categories = [
+    ["pp-ia", "IA locale", "purple"],
+    ["pp-config", "PasPeur Config", "blue"],
+    ["pp-tools", "PasPeur Toolbox", "teal"],
+    ["pp-academy", "PasPeur Academy", "green"],
+    ["pp-compare", "Comparateur de logiciels", "orange"],
+    ["pp-repair", "PasPeur Repair", "red"],
+    ["pp-lab", "PasPeur Lab", "dark"]
+];
+
+root.hidden = true;
+
+// Placer les nouveautés sous le menu principal
+
+if (menu) {
+    menu.after(root);
+}
+
+// Fonction d'affichage d'une rubrique
+
+function openPasPeurSection(id) {
+
+    const target = document.getElementById(id);
+
+    if (!target || !root.contains(target)) return;
+
+    // Fermer les anciennes rubriques
+
+    document.querySelectorAll(".content").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    // Fermer les nouvelles rubriques
+
+    sections.forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".pp-menu-active").forEach(button => {
+        button.classList.remove("pp-menu-active");
+    });
+
+    // Afficher uniquement la rubrique sélectionnée
+
+    root.hidden = false;
+    target.classList.add("active");
+
+    const button = menu?.querySelector(
+        `[data-pp-target="${id}"]`
+    );
+
+    button?.classList.add("pp-menu-active");
+
+    root.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+// Créer les boutons dans le menu existant
+
+if (menu) {
+
+    // Fermer les nouveautés en cliquant sur un ancien bouton
+
+    menu.addEventListener("click", event => {
+
+        const button = event.target.closest(".round-button");
+
+        if (button && !button.dataset.ppTarget) {
+
+            root.hidden = true;
+
+            sections.forEach(section => {
+                section.classList.remove("active");
+            });
+
+            document.querySelectorAll(".pp-menu-active").forEach(b => {
+                b.classList.remove("pp-menu-active");
+            });
+
+        }
+
+    });
+
+    categories.forEach(([id, label, color]) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "round-button " + color;
+        button.textContent = label;
+        button.dataset.ppTarget = id;
+
+        button.addEventListener("click", () => {
+            openPasPeurSection(id);
+        });
+
+        menu.append(button);
+
+    });
+
+    // Ajouter un bouton de recherche globale
+
+    const hero = root.querySelector(".hero");
+
+    if (hero) {
+
+        hero.id = "pp-home";
+
+        const searchButton = document.createElement("button");
+
+        searchButton.type = "button";
+        searchButton.className = "round-button blue";
+        searchButton.textContent = "Recherche globale";
+        searchButton.dataset.ppTarget = "pp-home";
+
+        searchButton.onclick = () => {
+            openPasPeurSection("pp-home");
+        };
+
+        menu.append(searchButton);
+
+    }
+
+}
+
+// Gestion des liens de recherche interne
+
+root.addEventListener("click", event => {
+
+    const link = event.target.closest('a[href^="#pp-"]');
+
+    if (!link) return;
+
+    event.preventDefault();
+
+    openPasPeurSection(
+        link.getAttribute("href").slice(1)
+    );
+
+});
+
+#pp-anniversaire {
+    width: 100%;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+    background: var(--bg-elev);
+    color: var(--text);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+/* Masquer les nouvelles rubriques inactives */
+
+#pp-anniversaire .pp-section {
+    display: none;
+    padding: 20px 0;
+}
+
+/* Afficher uniquement la rubrique sélectionnée */
+
+#pp-anniversaire .pp-section.active {
+    display: block;
+}
+
+#pp-anniversaire[hidden] {
+    display: none !important;
+}
+
+/* Suppression du menu secondaire */
+
+#pp-anniversaire > nav {
+    display: none;
+}
+
+/* Organisation des cartes */
+
+#pp-anniversaire .grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 260px), 1fr)
+    );
+    gap: 16px;
+    width: 100%;
+}
+
+#pp-anniversaire .card {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: var(--outline);
+    box-shadow: var(--shadow);
+    border-radius: 14px;
+    padding: 20px;
+    min-width: 0;
+}
+
+#pp-anniversaire input,
+#pp-anniversaire select,
+#pp-anniversaire textarea {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: var(--outline);
+    width: 100%;
+}
+
+#pp-anniversaire button {
+    background: var(--accent);
+    color: white;
+    box-shadow: none;
+}
+
+#pp-anniversaire textarea {
+    height: 130px;
+}
+
+/* Menu principal */
+
+.button-container .round-button {
+    box-sizing: border-box;
+}
+
+.pp-menu-active {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+}
+
+/* Adaptation aux mobiles */
+
+@media (max-width: 768px) {
+
+    #pp-anniversaire {
+        padding: 12px;
+        margin: 12px auto;
+    }
+
+    .button-container {
+        grid-template-columns: repeat(2, 1fr);
+        box-sizing: border-box;
+    }
+
+    #pp-anniversaire .grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .button-container {
+        grid-template-columns: 1fr;
+    }
+
+}
