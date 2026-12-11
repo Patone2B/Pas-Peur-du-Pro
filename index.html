@@ -1,4 +1,4 @@
-	<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>Pas-Peur-du-Pro</title>
 	
 
-	<link rel="stylesheet" href="main.css">
+	<link rel="stylesheet" href="main.css?v=20261211b">
 
 	<meta name="google-site-verification" content="kxkJMP9SgLSAZw9FmZPAkuLlCYg9wTXwpLGM2TzsNGc" />
 	<meta name="google-site-verification" content="bmPVY5_lirWanerQLphYpTmYO7zRs47NhasB9wZcsZE" />
@@ -45,7 +45,6 @@
         <button class="round-button orange" onclick="showContent('github')">GitHub</button>
         <button class="round-button orange" onclick="showContent('adobe-dreamweaver')">Adobe Dreamweaver</button>
     <button class="round-button orange" onclick="showContent('Editeur-HTML')"> Editeur-HTML</button>
-	  <button class="round-button blue" onclick="showContent('Inteligence_Artificiel')"> Inteligence Artificiel</button>
 	   <button class="round-button blue" onclick="showContent('setup')"> Configuration logiciel</button>
     </div>
 <!-- LÉGENDE DES COULEURS -->
@@ -1289,23 +1288,6 @@ Ils peuvent être librement consultés, téléchargés et modifiés à des fins 
 
 </div>
 	
-<div id="Inteligence_Artificiel" class="content">
-  <div id="mistral-ai">
-    <h2>Mistral AI</h2>
-<p>Je mets à votre disposition une intelligence artificielle <u>gratuite</u>. Elle est là pour vous aider. 
-	<br>
-	Cependant, elle n’est pas aussi performante que d’autres modèles d’IA. N’hésitez pas à l’utiliser si vous le souhaitez.
-Utilisez-la à bon escient.
-</p>
-    <textarea id="mistralPrompt" placeholder="Écris ta question ici"></textarea>
-
-    <button id="mistralSend">Envoyer</button>
-    <button id="mistralClear">Effacer</button>
-
-<div id="mistralAnswer" class="mistral-answer"></div>
-  </div>
-</div>
-
 <!-- ================== QUIZ — MODAL (à coller avant </body>) ================== -->
 <div id="quizModal" class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
   <div class="quiz-card">
@@ -1522,8 +1504,8 @@ Utilisez-la à bon escient.
       <p>Après des semaines de travail, le site est enfin en ligne et accessible à tous !</p>
       <p>Le 10 décembre 2025, le site PasPeurduPro a été officiellement lancé.</p>
       <p>21 décembre : Corrections mineures et ajout d’informations défilantes.</p>
-		<p>Mistral AI est disponible gratuitement sur PasPeurduPro.</p>
-	  <p>Mistral AI est disponible gratuitement sur PasPeurduPro.</p>
+		
+	  
     </div>
   </div>
 </aside>
@@ -1538,10 +1520,10 @@ Utilisez-la à bon escient.
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
 
-<script src="main.js"></script>
-<script src="ai-mistral.js"></script>
+<script src="main.js?v=20261211b"></script>
+
 	<!-- PASPEUR : ajouter ce bloc avant la balise de fermeture body existante -->
-<div class="pp-anniversaire" id="pp-anniversaire">
+<div class="pp-anniversaire" id="pp-anniversaire" hidden>
  <nav aria-label="Nouvelles rubriques">
   <a href="#pp-ia">
    IA locale
@@ -1658,7 +1640,7 @@ Utilisez-la à bon escient.
    PasPeur Toolbox
   </h2>
   <p>
-   Les fichiers sont traités dans votre navigateur.
+   Les fichiers sont traités dans votre navigateur. Les outils PDF et QR code chargent une bibliothèque externe à la première utilisation. La conversion vidéo dépend des capacités du navigateur.
   </p>
   <div class="grid" id="pp-toolGrid">
   </div>
