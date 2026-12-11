@@ -508,6 +508,9 @@ modal.addEventListener('click', (e)=>{
 // ================== 3) Affichage des sections (.round-button) ==================
 
 function showContent(id) {
+  const anniversary = document.getElementById("pp-anniversaire");
+  if (anniversary) anniversary.hidden = true;
+  document.querySelectorAll(".pp-menu-active").forEach(b => b.classList.remove("pp-menu-active"));
   const contents = document.querySelectorAll('.content');
   contents.forEach(content => {
     content.classList.remove('active');
@@ -1046,19 +1049,53 @@ function initPasPeur() {
         }
     });
 
-    const legend = document.querySelector(".legend-aide");
-
-    if (legend) legend.after(root);
-
     const menu = document.querySelector(".button-container");
-
-    if (menu) {
-        const a = document.createElement("a");
-        a.className = "round-button blue";
-        a.href = "#pp-anniversaire";
-        a.textContent = "Nouveautés anniversaire";
-        menu.append(a);
+    const sections = root.querySelectorAll(".pp-section");
+    const hero = root.querySelector(".hero");
+    if (hero) hero.id = "pp-home";
+    const categories = [
+        ["pp-ia", "IA locale", "purple"],
+        ["pp-config", "PasPeur Config", "blue"],
+        ["pp-tools", "PasPeur Toolbox", "teal"],
+        ["pp-academy", "PasPeur Academy", "green"],
+        ["pp-compare", "Comparateur de logiciels", "orange"],
+        ["pp-repair", "PasPeur Repair", "red"],
+        ["pp-lab", "PasPeur Lab", "dark"],
+        ["pp-home", "Recherche globale", "blue"]
+    ];
+    root.hidden = true;
+    const legend = document.querySelector(".legend-aide");
+    if (legend) legend.after(root);
+    else if (menu) menu.after(root);
+    function openPasPeurSection(id) {
+        const target = document.getElementById(id);
+        if (!target || !root.contains(target)) return;
+        document.querySelectorAll(".content").forEach(p => p.classList.remove("active"));
+        sections.forEach(p => p.classList.toggle("active", p === target));
+        root.hidden = false;
+        menu?.querySelectorAll("[data-pp-target]").forEach(b => {
+            b.classList.toggle("pp-menu-active", b.dataset.ppTarget === id);
+        });
+        root.scrollIntoView({behavior: "smooth", block: "start"});
     }
+    if (menu) {
+        menu.querySelector('[onclick="showContent(\'setup\')"]')?.remove();
+        categories.forEach(([id, label, color]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "round-button " + color;
+            button.textContent = label;
+            button.dataset.ppTarget = id;
+            button.addEventListener("click", () => openPasPeurSection(id));
+            menu.append(button);
+        });
+    }
+    root.addEventListener("click", event => {
+        const link = event.target.closest('a[href^="#pp-"]');
+        if (!link) return;
+        event.preventDefault();
+        openPasPeurSection(link.getAttribute("href").slice(1));
+    });
 
     // ==================================================
     // SOURCES MATÉRIELLES
@@ -2144,6 +2181,54 @@ function initPasPeur() {
         });
 
     });
+
+    // === CONVERSIONS ET DOCUMENTS ===
+    const library = (url, globalName) => {
+        if (window[globalName]) return Promise.resolve(window[globalName]);
+        return new Promise((resolve, reject) => {
+            const s = el('script'); s.src = url;
+            s.onload = () => window[globalName] ? resolve(window[globalName]) : reject(Error('Bibliothèque indisponible.'));
+            s.onerror = () => reject(Error('Bibliothèque inaccessible : vérifier la connexion.'));
+            document.head.append(s);
+        });
+    };
+    const pdfLib = () => library('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','PDFLib');
+    const pdfFile = async (file, P) => {
+        if (!file) throw Error('Sélectionnez un PDF.');
+        return P.PDFDocument.load(await file.arrayBuffer());
+    };
+    const savePDF = async (doc, name) => download(new Blob([await doc.save()],{type:'application/pdf'}),name);
+    tool('Fusionner des PDF','Assembler les PDF dans l’ordre de sélection.',({field,button,o})=>{
+        const f=field('PDF','file'); f.accept='.pdf,application/pdf'; f.multiple=true;
+        button('Fusionner',async()=>{if(f.files.length<2)throw Error('Choisissez au moins deux PDF.'); const P=await pdfLib(), out=await P.PDFDocument.create(); for(const file of f.files){const d=await pdfFile(file,P); for(const p of await out.copyPages(d,d.getPageIndices()))out.addPage(p);} await savePDF(out,'fusion.pdf'); o.textContent=out.getPageCount()+' pages.';});
+    });
+    tool('Extraire des pages PDF','Exemple : 1,3-5. Les pages sont numérotées à partir de 1.',({field,button,o})=>{
+        const f=field('PDF','file'); f.accept='.pdf'; const range=field('Pages','text','1');
+        button('Extraire',async()=>{const P=await pdfLib(), d=await pdfFile(f.files[0],P), out=await P.PDFDocument.create(), ids=[]; for(const part of range.value.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); if(!m)throw Error('Liste de pages invalide.'); const a=+m[1],b=+(m[2]||m[1]); if(a<1||b<a||b>d.getPageCount())throw Error('Pages hors limites.'); for(let i=a;i<=b;i++)ids.push(i-1);} for(const p of await out.copyPages(d,ids))out.addPage(p); await savePDF(out,'extrait.pdf');o.textContent=ids.length+' pages.';});
+    });
+    tool('Séparer un PDF','Télécharger chaque page séparément (le navigateur peut demander une autorisation).',({field,button,o,c})=>{
+        const f=field('PDF','file'); f.accept='.pdf'; const links=el('div');c.append(links);let urls=[];
+        button('Préparer les pages',async()=>{const P=await pdfLib(), d=await pdfFile(f.files[0],P); urls.forEach(URL.revokeObjectURL);urls=[];links.replaceChildren();if(d.getPageCount()>200)throw Error('Limite de 200 pages.');for(let i=0;i<d.getPageCount();i++){const out=await P.PDFDocument.create();out.addPage((await out.copyPages(d,[i]))[0]);const url=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));urls.push(url);const a=el('a','Page '+(i+1));a.href=url;a.download='page-'+(i+1)+'.pdf';links.append(a,el('br'));}o.textContent='Pages prêtes.';});
+    });
+    tool('Rotation PDF','Tourner toutes les pages.',({field,button,o})=>{
+        const f=field('PDF','file');f.accept='.pdf';const angle=field('Angle (90, 180 ou 270)','number','90');button('Tourner',async()=>{const a=Number(angle.value);if(![90,180,270].includes(a))throw Error('Angle invalide.');const P=await pdfLib(),d=await pdfFile(f.files[0],P);d.getPages().forEach(p=>p.setRotation(P.degrees((p.getRotation().angle+a)%360)));await savePDF(d,'rotation.pdf');o.textContent='PDF créé.';});
+    });
+    tool('Images vers PDF','PNG et JPEG, une image par page.',({field,button,o})=>{
+        const f=field('Images','file');f.accept='image/png,image/jpeg';f.multiple=true;button('Créer le PDF',async()=>{if(!f.files.length)throw Error('Sélectionnez des images.');const P=await pdfLib(),d=await P.PDFDocument.create();for(const file of f.files){const bytes=await file.arrayBuffer();const im=file.type==='image/png'?await d.embedPng(bytes):await d.embedJpg(bytes);const page=d.addPage([595.28,841.89]);const scale=Math.min(555/im.width,802/im.height);const w=im.width*scale,h=im.height*scale;page.drawImage(im,{x:(595.28-w)/2,y:(841.89-h)/2,width:w,height:h});}await savePDF(d,'images.pdf');o.textContent='PDF créé.';});
+    });
+    tool('Générateur QR code','Texte ou URL, sans envoi du contenu à un serveur.',({field,button,o,c})=>{
+        const t=field('Texte ou URL','textarea');const preview=el('div');c.append(preview);button('Générer',async()=>{if(!t.value.trim())throw Error('Saisissez un texte.');const Q=await library('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode');const qr=Q(0,'M');qr.addData(unescape(encodeURIComponent(t.value)));qr.make();const n=qr.getModuleCount(),canvas=el('canvas'),s=8;canvas.width=canvas.height=(n+8)*s;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*s,(y+4)*s,s,s);preview.replaceChildren(canvas);canvas.toBlob(b=>{if(b)download(b,'qrcode.png');});o.textContent='QR code généré.';});
+    });
+    function wav(buffer,start,end,normalize){const rate=buffer.sampleRate,n=Math.min(2,buffer.numberOfChannels),a=Math.max(0,Math.floor(start*rate)),b=Math.min(buffer.length,Math.floor(end*rate)),len=b-a;if(len<=0)throw Error('Durée invalide.');const channels=Array.from({length:n},(_,i)=>buffer.getChannelData(i));let peak=0;if(normalize)for(const ch of channels)for(let i=a;i<b;i++)peak=Math.max(peak,Math.abs(ch[i]));const gain=normalize&&peak?0.98/peak:1;const raw=new ArrayBuffer(44+len*n*2),v=new DataView(raw);const str=(p,s)=>[...s].forEach((x,i)=>v.setUint8(p+i,x.charCodeAt(0)));str(0,'RIFF');v.setUint32(4,raw.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,n,true);v.setUint32(24,rate,true);v.setUint32(28,rate*n*2,true);v.setUint16(32,n*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,len*n*2,true);let pos=44;for(let i=a;i<b;i++)for(const ch of channels){const x=Math.max(-1,Math.min(1,ch[i]*gain));v.setInt16(pos,x<0?x*32768:x*32767,true);pos+=2;}return new Blob([raw],{type:'audio/wav'});}
+    tool('Convertisseur audio et découpage','Exporter en WAV PCM 16 bits, découper et normaliser les fichiers lisibles par le navigateur.',({field,button,o,c})=>{
+        const f=field('Audio','file');f.accept='audio/*';const start=field('Début en secondes','number','0'),end=field('Fin en secondes (0 = fin)','number','0');const norm=field('Normaliser les crêtes','checkbox');button('Convertir en WAV',async()=>{if(!f.files[0])throw Error('Sélectionnez un fichier.');if(f.files[0].size>100*1024*1024)throw Error('Limite de 100 Mio.');const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();try{const b=await ctx.decodeAudioData(await f.files[0].arrayBuffer());const a=Number(start.value),z=Number(end.value)||b.duration;if(a<0||z<=a||z>b.duration+0.01)throw Error('Intervalle invalide.');download(wav(b,a,z,norm.checked),'audio.wav');o.textContent='WAV créé.';}finally{await ctx.close();}});
+    });
+    tool('Convertisseur vidéo WebM','Réencodage en temps réel, selon les codecs du navigateur. Audio inclus uniquement si capture de flux disponible.',({field,button,o,c})=>{
+        const f=field('Vidéo','file');f.accept='video/*';const video=el('video');video.controls=true;video.playsInline=true;c.append(video);let url,rec,stream;
+        button('Convertir en WebM',async()=>{if(rec&&rec.state==='recording')throw Error('Conversion déjà en cours.');if(!f.files[0])throw Error('Sélectionnez une vidéo.');if(!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm'))throw Error('Export WebM non pris en charge par ce navigateur.');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f.files[0]);video.src=url;await new Promise((res,rej)=>{video.onloadedmetadata=res;video.onerror=()=>rej(Error('Vidéo illisible.'));});if(!Number.isFinite(video.duration)||video.duration>300)throw Error('Limite de 5 minutes.');const capture=video.captureStream||video.mozCaptureStream;if(!capture)throw Error('Capture vidéo indisponible : essayez Chrome ou Firefox.');await video.play();stream=capture.call(video);const chunks=[];rec=new MediaRecorder(stream,{mimeType:'video/webm'});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());download(new Blob(chunks,{type:'video/webm'}),'video.webm');o.textContent='Export terminé.';};video.onended=()=>{if(rec.state==='recording')rec.stop();};rec.start(1000);o.textContent='Conversion en cours : laissez la vidéo se lire.';});
+        button('Arrêter et exporter',()=>{if(rec?.state==='recording'){video.pause();rec.stop();}});
+    });
+    tool('Convertisseur de stockage','Unités décimales et binaires.',({field,button,o})=>{const n=field('Octets','number','1000000000');button('Convertir',()=>{const [v]=positive(n);o.textContent=`${v/1e6} Mo · ${v/1e9} Go · ${(v/1048576).toFixed(3)} Mio · ${(v/1073741824).toFixed(3)} Gio`;});});
 
     // ==================================================
     // PASPEUR ACADEMY
